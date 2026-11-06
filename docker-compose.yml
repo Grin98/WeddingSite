@@ -1,0 +1,53 @@
+# סביבת פיתוח מקומית: Postgres + PostgREST (אותה שכבת REST ש-Supabase משתמש בה) + nginx
+# הרצה:  docker compose up -d     |  האתר: http://localhost:8080
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "54322:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./local/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      # אותה מיגרציה תרוץ גם ב-Supabase האמיתי (SQL editor / supabase db push)
+      # (initdb לא קורא תת-תיקיות, לכן כל קובץ מחובר בנפרד; מיגרציה חדשה = שורה חדשה כאן)
+      - ./supabase/migrations/20261106000000_test_rows.sql:/docker-entrypoint-initdb.d/01-test_rows.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:postgres@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+
+  web:
+    image: nginx:alpine
+    depends_on:
+      - rest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./local/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - .:/usr/share/nginx/html:ro
+
+  # ממשק ניהול ל-DB: http://localhost:8081  (System: PostgreSQL, Server: db, User/Password/Database: postgres)
+  adminer:
+    image: adminer:4
+    depends_on:
+      - db
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
+volumes:
+  dbdata:

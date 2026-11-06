@@ -76,3 +76,7 @@ h2 { font-size: 2rem; margin-bottom: 30px; color: var(--gold); }
 #rsvpMsg { margin-top: 20px; font-size: 1.2rem; min-height: 2em; }
 
 footer { padding: 30px; background: var(--dark); color: var(--cream); }
+
+/* בדיקת DB (זמני) */
+.dbtest { text-align: center; padding: 2rem 1rem; }
+.dbtest ul { list-style: none; padding: 0; }

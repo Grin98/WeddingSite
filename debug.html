@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>דיבוג מסד נתונים</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- דף זמני לדיבוג DB. למחוק לפני עלייה לאוויר -->
+  <section class="dbtest">
+    <h2>דיבוג מסד נתונים</h2>
+    <button id="dbTestBtn" class="button">הוסף שורה רנדומלית</button>
+    <p id="dbTestMsg"></p>
+    <ul id="dbTestList"></ul>
+    <a href="index.html">← חזרה לאתר</a>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="debug.js"></script>
+</body>
+</html>
