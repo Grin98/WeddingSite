@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- HTML = השלד של האתר: מה כתוב בו ובאיזה סדר -->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>החתונה שלנו</title>
+  <!-- CSS = העיצוב. כאן אנחנו מחברים את קובץ העיצוב -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- אזור פתיחה גדול -->
+  <header class="hero">
+    <p class="small-title">מזמינים אתכם לחגוג איתנו</p>
+    <h1>עופרי <span class="amp">&amp;</span> רוני</h1>
+    <p class="date">יום שישי, 5 בפברואר 2027</p>
+    <a href="#details" class="button">לפרטי האירוע</a>
+  </header>
+
+  <!-- ספירה לאחור (JS ממלא את המספרים) -->
+  <section class="countdown">
+    <h2>עוד כמה זמן?</h2>
+    <div class="boxes">
+      <div class="box"><span id="days">0</span><small>ימים</small></div>
+      <div class="box"><span id="hours">0</span><small>שעות</small></div>
+      <div class="box"><span id="minutes">0</span><small>דקות</small></div>
+      <div class="box"><span id="seconds">0</span><small>שניות</small></div>
+    </div>
+  </section>
+
+  <!-- פרטי האירוע -->
+  <section id="details" class="details">
+    <h2>פרטי האירוע</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>📍 מקום</h3>
+        <p>שם האולם<br>העיר</p>
+      </div>
+      <div class="card">
+        <h3>🕖 שעה</h3>
+        <p>קבלת פנים: 19:00<br>חופה: 20:00</p>
+      </div>
+      <div class="card">
+        <h3>👗 קוד לבוש</h3>
+        <p>אלגנטי</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- אישור הגעה: כפתור שמגיב ללחיצה (JS) -->
+  <section class="rsvp">
+    <h2>תגיעו?</h2>
+    <button id="rsvpBtn" class="button">אני מגיע/ה! 🎉</button>
+    <p id="rsvpMsg"></p>
+  </section>
+
+  <footer>נעשה באהבה 💛</footer>
+
+  <!-- JS = ההתנהגות. מחברים אותו בסוף -->
+  <script src="script.js"></script>
+</body>
+</html>
