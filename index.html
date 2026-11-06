@@ -4,55 +4,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>החתונה שלנו</title>
-  <!-- CSS = העיצוב. כאן אנחנו מחברים את קובץ העיצוב -->
+  <title>עופרי &amp; רוני | החתונה שלנו</title>
+  <meta name="description" content="עופרי ורוני מזמינים אתכם לחתונתם ב־5.2.2027, White פרדס חנה">
+
+  <!-- גופנים יפים מ-Google Fonts (דורש אינטרנט): אחד לשמות באנגלית, אחד לעברית -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Heebo:wght@300;400&display=swap" rel="stylesheet">
+
+  <!-- CSS = העיצוב -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- אזור פתיחה גדול -->
+  <!--
+    ספריית אייקונים: ציורי קו דקים ואווריריים בסגנון הפרחים בהזמנה.
+    מגדירים אותם פעם אחת כאן, ואז משתמשים בהם בכל מקום עם <use href="#שם">
+  -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- פרח קטן (לקישוטים) -->
+      <symbol id="i-flower" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <g id="petal"><path d="M24 22 C17 16 17 7 24 3 C31 7 31 16 24 22Z"/></g>
+        <use href="#petal" transform="rotate(72 24 24)"/>
+        <use href="#petal" transform="rotate(144 24 24)"/>
+        <use href="#petal" transform="rotate(216 24 24)"/>
+        <use href="#petal" transform="rotate(288 24 24)"/>
+        <circle cx="24" cy="24" r="2.6"/>
+      </symbol>
+
+      <!-- כוסות (קבלת פנים) -->
+      <symbol id="i-glasses" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 8 H23 L22 18 C21.6 22 12.4 22 12 18Z"/>
+        <path d="M17 21 V35 M12 35 H22"/>
+        <path d="M27 8 H39 L38 18 C37.6 22 28.4 22 28 18Z"/>
+        <path d="M33 21 V35 M28 35 H38"/>
+        <path d="M24 3 V5 M20 4 L21 6 M28 4 L27 6"/>
+        <path d="M11.6 13 H22.4 M27.6 13 H38.4"/>
+      </symbol>
+
+      <!-- טבעות (חופה וקידושין) -->
+      <symbol id="i-rings" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="28" r="10.5"/>
+        <circle cx="30" cy="28" r="10.5"/>
+        <path d="M24 7 L27 11 L24 15 L21 11Z"/>
+        <path d="M24 3 V7"/>
+      </symbol>
+
+      <!-- צלחת וסכו"ם (ארוחה) -->
+      <symbol id="i-dinner" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="25" r="10"/>
+        <circle cx="24" cy="25" r="6" opacity=".55"/>
+        <path d="M7 10 V18 M10 10 V18 M13 10 V18 M7 18 C7 22 13 22 13 18 M10 21 V40"/>
+        <path d="M41 10 C37 14 37 22 41 26 V40 M41 10 V26"/>
+        <path d="M24 3 V7 M20 4.5 L21.2 7.5 M28 4.5 L26.8 7.5" opacity=".8"/>
+      </symbol>
+
+      <!-- סמן מיקום -->
+      <symbol id="i-pin" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 44 C14 32 10 26 10 19 A14 14 0 0 1 38 19 C38 26 34 32 24 44Z"/>
+        <circle cx="24" cy="19" r="5"/>
+        <path d="M24 14.5 V11 M24 23.5 V27 M19.5 19 H16 M28.5 19 H32" opacity=".0"/>
+      </symbol>
+
+      <!-- קולב (קוד לבוש) -->
+      <symbol id="i-hanger" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 12 C24 8 28 7 28 4.5 A4 4 0 0 0 20 4.5"/>
+        <path d="M24 12 L5 30 C3.5 31.5 4.2 34 6.5 34 H41.5 C43.8 34 44.5 31.5 43 30Z"/>
+        <path d="M10 41 H38"/>
+        <path d="M24 12 V34" opacity=".35"/>
+      </symbol>
+
+      <!-- חץ קטן -->
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4 V19 M6 13 L12 19 L18 13"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== 1. אזור הפתיחה (כמו ההזמנה) ===== -->
   <header class="hero">
-    <p class="small-title">מזמינים אתכם לחגוג איתנו</p>
-    <h1>עופרי <span class="amp">&amp;</span> רוני</h1>
-    <p class="date">יום שישי, 5 בפברואר 2027</p>
-    <a href="#details" class="button">לפרטי האירוע</a>
+    <!-- פרחים בארבע הפינות (נחתכו מההזמנה שלכם) -->
+    <img class="fl fl-tl" src="images/fl-top-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-tr" src="images/fl-top-right.png" alt="" aria-hidden="true">
+    <img class="fl fl-bl" src="images/fl-bottom-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-br" src="images/fl-bottom-right.png" alt="" aria-hidden="true">
+
+    <div class="hero-content">
+      <p class="intro reveal">שמחים ונרגשים להזמינכם לחתונתינו</p>
+
+      <h1 class="names reveal" dir="ltr" aria-label="עופרי ורוני">
+        <span>OFRI</span><span class="amp">&amp;</span><span>RONI</span>
+      </h1>
+
+      <p class="hebrew-date reveal">החתונה תיערך ביום שישי כ״ח בשבט תשפ״ז</p>
+      <p class="big-date reveal" dir="ltr">05/02/2027</p>
+
+      <a href="#details" class="scroll-cue reveal" aria-label="לפרטי האירוע">
+        <span>לפרטי האירוע</span>
+        <svg class="icon"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
   </header>
 
-  <!-- ספירה לאחור (JS ממלא את המספרים) -->
+  <!-- ===== 2. ספירה לאחור =====
+       dir="ltr" הופך את הסדר: ימים משמאל ... שניות מימין -->
   <section class="countdown">
-    <h2>עוד כמה זמן?</h2>
-    <div class="boxes">
+    <!-- אותם פרחים של תחתית הפתיחה, הפוכים אנכית: כך הם נראים כהמשך אחד שיורד לסקשן הזה -->
+    <img class="fl fl-flip-l" src="images/fl-bottom-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-flip-r" src="images/fl-bottom-right.png" alt="" aria-hidden="true">
+    <svg class="icon divider-flower reveal"><use href="#i-flower"/></svg>
+    <h2 class="reveal">הספירה לאחור</h2>
+    <div class="boxes reveal" dir="ltr">
       <div class="box"><span id="days">0</span><small>ימים</small></div>
-      <div class="box"><span id="hours">0</span><small>שעות</small></div>
-      <div class="box"><span id="minutes">0</span><small>דקות</small></div>
-      <div class="box"><span id="seconds">0</span><small>שניות</small></div>
+      <span class="colon" aria-hidden="true"></span>
+      <div class="box"><span id="hours">00</span><small>שעות</small></div>
+      <span class="colon" aria-hidden="true"></span>
+      <div class="box"><span id="minutes">00</span><small>דקות</small></div>
+      <span class="colon" aria-hidden="true"></span>
+      <div class="box"><span id="seconds">00</span><small>שניות</small></div>
     </div>
   </section>
 
-  <!-- פרטי האירוע -->
+  <!-- ===== 3. פרטי האירוע ===== -->
   <section id="details" class="details">
-    <h2>פרטי האירוע</h2>
+    <svg class="icon divider-flower reveal"><use href="#i-flower"/></svg>
+    <h2 class="reveal">פרטי האירוע</h2>
+
     <div class="cards">
-      <div class="card">
-        <h3>📍 מקום</h3>
-        <p>שם האולם<br>העיר</p>
-      </div>
-      <div class="card">
-        <h3>🕖 שעה</h3>
-        <p>קבלת פנים: 19:00<br>חופה: 20:00</p>
-      </div>
-      <div class="card">
-        <h3>👗 קוד לבוש</h3>
-        <p>אלגנטי</p>
-      </div>
+      <article class="card reveal">
+        <svg class="icon card-icon"><use href="#i-glasses"/></svg>
+        <p class="time" dir="ltr">11:00</p>
+        <h3>קבלת פנים</h3>
+      </article>
+
+      <article class="card reveal">
+        <svg class="icon card-icon"><use href="#i-rings"/></svg>
+        <p class="time" dir="ltr">12:00</p>
+        <h3>חופה וקידושין</h3>
+      </article>
+
+      <article class="card reveal">
+        <svg class="icon card-icon"><use href="#i-dinner"/></svg>
+        <p class="time" dir="ltr">12:45</p>
+        <h3>ארוחה וריקודים</h3>
+      </article>
     </div>
   </section>
 
-  <!-- אישור הגעה: כפתור שמגיב ללחיצה (JS) -->
-  <section class="rsvp">
-    <h2>תגיעו?</h2>
-    <button id="rsvpBtn" class="button">אני מגיע/ה! 🎉</button>
-    <p id="rsvpMsg"></p>
+  <!-- ===== 3ב. המקום וקוד הלבוש (עיצוב שונה מהכרטיסים: מסגרת כפולה בסגנון הזמנה) ===== -->
+  <section class="venue">
+    <div class="frame reveal">
+
+      <div class="venue-col">
+        <svg class="icon venue-icon"><use href="#i-pin"/></svg>
+        <h2 class="venue-title" dir="ltr">WHITE</h2>
+        <p class="venue-sub">רחוב תהדר, פרדס חנה כרכור</p>
+        <div class="nav-buttons">
+          <a class="button en" target="_blank" rel="noopener"
+             href="https://waze.com/ul?q=White%20%D7%AA%D7%94%D7%93%D7%A8%20%D7%A4%D7%A8%D7%93%D7%A1%20%D7%97%D7%A0%D7%94%20%D7%9B%D7%A8%D7%9B%D7%95%D7%A8&navigate=yes">Waze</a>
+          <a class="button ghost en" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=White%20%D7%AA%D7%94%D7%93%D7%A8%20%D7%A4%D7%A8%D7%93%D7%A1%20%D7%97%D7%A0%D7%94%20%D7%9B%D7%A8%D7%9B%D7%95%D7%A8">Google Maps</a>
+        </div>
+      </div>
+
+      <!-- קו מפריד עם פרח באמצע -->
+      <div class="venue-divider" aria-hidden="true">
+        <span class="line"></span>
+        <svg class="icon"><use href="#i-flower"/></svg>
+        <span class="line"></span>
+      </div>
+
+      <div class="venue-col">
+        <svg class="icon venue-icon"><use href="#i-hanger"/></svg>
+        <h2 class="venue-title">קוד לבוש</h2>
+        <p class="venue-sub">אלגנטי</p>
+        <p class="venue-note">האירוע מקורה ומחומם</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== 4. סיום ===== -->
+  <section class="closing">
+    <div class="closing-content">
+      <p class="see-you reveal">נשמח לראותכם!</p>
+      <p class="families reveal">משפחת כהן <span class="amp">&amp;</span> משפחת גרינברג</p>
+
+      <button id="rsvpBtn" class="button reveal">אני מגיע/ה</button>
+      <p id="rsvpMsg" aria-live="polite"></p>
+    </div>
+    <img class="fl fl-bl" src="images/fl-bottom-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-br" src="images/fl-bottom-right.png" alt="" aria-hidden="true">
   </section>
 
   <!-- קישור לדף דיבוג ה-DB (זמני, למחוק לפני עלייה לאוויר) -->
@@ -60,9 +203,7 @@
     <a href="debug.html" class="button">🛠 דיבוג מסד נתונים</a>
   </section>
 
-  <footer>נעשה באהבה 💛</footer>
-
-  <!-- JS = ההתנהגות. מחברים אותו בסוף -->
+  <!-- JS = ההתנהגות -->
   <script src="script.js"></script>
 </body>
 </html>
