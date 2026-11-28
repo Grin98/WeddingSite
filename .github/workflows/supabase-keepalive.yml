@@ -1,0 +1,24 @@
+# Pings the Supabase project so the free tier doesn't pause it after inactivity.
+# Calls get_my_rsvp with a dummy code, which runs a real query against public.guests.
+# The URL and anon key are public by design (same values as in config.js).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 6 */3 * *"   # every 3 days at 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        env:
+          SUPABASE_URL: https://boayzoagrotmoeqssgip.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvYXl6b2Fncm90bW9lcXNzZ2lwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMwNzMsImV4cCI6MjExMTQzOTA3M30.sxqOSHE2sg5Mr04DPPF37rJwKOlNKOUYea_nq8JLF8Q
+        run: |
+          curl --fail-with-body -sS -X POST "$SUPABASE_URL/rest/v1/rpc/get_my_rsvp" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_code":"keepalive"}'
