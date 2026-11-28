@@ -1,30 +1,41 @@
-// דף דיבוג DB: כל הקוד שקשור ל-Supabase לבדיקות נמצא כאן
-
-// כפתור שמוסיף שורה רנדומלית לטבלת test_rows
+// דף דיבוג DB: בודק את הפונקציות get_my_rsvp / submit_rsvp לפי קוד הזמנה
+// הקוד נלקח מ-?c=... ב-URL או מהשדה בדף
 const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const $ = function (id) { return document.getElementById(id); };
 
-async function loadTestRows() {
-  const { data, error } = await db
-    .from("test_rows").select("*").order("id", { ascending: false }).limit(5);
-  if (error) {
-    document.getElementById("dbTestMsg").textContent = "שגיאה: " + error.message;
-    return;
-  }
-  const list = document.getElementById("dbTestList");
-  list.innerHTML = "";
-  data.forEach(function (row) {
-    const li = document.createElement("li");
-    li.textContent = row.id + " – " + row.value;
-    list.appendChild(li);
-  });
+$("code").value = new URLSearchParams(location.search).get("c") || "";
+
+function show(msg, data) {
+  $("dbTestMsg").textContent = msg;
+  $("dbTestOut").textContent = data === undefined ? "" : JSON.stringify(data, null, 2);
 }
 
-document.getElementById("dbTestBtn").addEventListener("click", async function () {
-  const value = "random-" + Math.random().toString(36).slice(2, 8);
-  const { error } = await db.from("test_rows").insert({ value: value });
-  document.getElementById("dbTestMsg").textContent =
-    error ? "שגיאה: " + error.message : "נוספה שורה: " + value;
-  loadTestRows();
-});
+async function load() {
+  const { data, error } = await db.rpc("get_my_rsvp", { p_code: $("code").value.trim() });
+  if (error) return show("שגיאה: " + error.message);
+  if (!data.length) return show("קוד לא נמצא");
+  const g = data[0];
+  $("arrivals").value = g.number_of_arrivals ?? "";
+  $("food").value = g.food_preference || "";
+  $("ride").checked = !!g.is_need_a_ride;
+  $("rideFrom").value = g.ride_from || "";
+  show("נטען: " + g.name + " " + g.surname, g);
+}
 
-loadTestRows();
+async function submit() {
+  const arrivals = $("arrivals").value;
+  const { data, error } = await db.rpc("submit_rsvp", {
+    p_code: $("code").value.trim(),
+    p_number_of_arrivals: arrivals === "" ? null : Number(arrivals),
+    p_food_preference: $("food").value || null,
+    p_is_need_a_ride: $("ride").checked,
+    p_ride_from: $("rideFrom").value || null,
+  });
+  if (error) return show("שגיאה: " + error.message);
+  show(data ? "נשמר" : "קוד לא נמצא");
+  if (data) load();
+}
+
+$("loadBtn").addEventListener("click", load);
+$("submitBtn").addEventListener("click", submit);
+if ($("code").value) load();

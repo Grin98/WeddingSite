@@ -9,10 +9,18 @@
 <body>
   <!-- דף זמני לדיבוג DB. למחוק לפני עלייה לאוויר -->
   <section class="dbtest">
-    <h2>דיבוג מסד נתונים</h2>
-    <button id="dbTestBtn" class="button">הוסף שורה רנדומלית</button>
+    <h2>דיבוג RSVP</h2>
+    <p>
+      <label>קוד הזמנה: <input id="code" type="text" dir="ltr"></label>
+      <button id="loadBtn" class="button">טען</button>
+    </p>
+    <p><label>מספר מגיעים: <input id="arrivals" type="number" min="0" max="20"></label></p>
+    <p><label>העדפת אוכל: <input id="food" type="text"></label></p>
+    <p><label><input id="ride" type="checkbox"> צריך הסעה</label></p>
+    <p><label>הסעה מ: <input id="rideFrom" type="text"></label></p>
+    <button id="submitBtn" class="button">שלח</button>
     <p id="dbTestMsg"></p>
-    <ul id="dbTestList"></ul>
+    <pre id="dbTestOut" dir="ltr"></pre>
     <a href="index.html">← חזרה לאתר</a>
   </section>
 
