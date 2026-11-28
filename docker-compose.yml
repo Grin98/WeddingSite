@@ -13,6 +13,7 @@ services:
       # אותה מיגרציה תרוץ גם ב-Supabase האמיתי (SQL editor / supabase db push)
       # (initdb לא קורא תת-תיקיות, לכן כל קובץ מחובר בנפרד; מיגרציה חדשה = שורה חדשה כאן)
       - ./supabase/migrations/20261106000000_test_rows.sql:/docker-entrypoint-initdb.d/01-test_rows.sql:ro
+      - ./supabase/migrations/20261128000000_rsvps.sql:/docker-entrypoint-initdb.d/02-rsvps.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s

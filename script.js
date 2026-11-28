@@ -54,8 +54,3 @@ if ("IntersectionObserver" in window) {
 } else {
   revealEls.forEach((el) => el.classList.add("visible"));
 }
-
-// ---------- 3. כפתור אישור הגעה (זמני) ----------
-document.getElementById("rsvpBtn").addEventListener("click", function () {
-  document.getElementById("rsvpMsg").textContent = "איזה כיף! נתראה בחתונה";
-});

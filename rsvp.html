@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- דף אישור הגעה. אותו עיצוב כמו דף הבית (style.css) + עיצוב מיוחד לטופס (rsvp.css) -->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>אישור הגעה | עופרי &amp; רוני</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Heebo:wght@300;400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="rsvp.css">
+</head>
+<body>
+
+  <!-- אייקון לב דק (במקום אימוג'י) ופרח קטן -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20.5 C5 15.6 3 12.3 3 9.2 A4.6 4.6 0 0 1 12 7.2 A4.6 4.6 0 0 1 21 9.2 C21 12.3 19 15.6 12 20.5Z"/>
+      </symbol>
+      <symbol id="i-flower" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <g id="petal"><path d="M24 22 C17 16 17 7 24 3 C31 7 31 16 24 22Z"/></g>
+        <use href="#petal" transform="rotate(72 24 24)"/>
+        <use href="#petal" transform="rotate(144 24 24)"/>
+        <use href="#petal" transform="rotate(216 24 24)"/>
+        <use href="#petal" transform="rotate(288 24 24)"/>
+        <circle cx="24" cy="24" r="2.6"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="rsvp-page">
+    <img class="fl fl-tl" src="images/fl-top-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-tr" src="images/fl-top-right.png" alt="" aria-hidden="true">
+    <img class="fl fl-bl" src="images/fl-bottom-left.png" alt="" aria-hidden="true">
+    <img class="fl fl-br" src="images/fl-bottom-right.png" alt="" aria-hidden="true">
+
+    <div class="rsvp-wrap">
+      <a class="back-link" href="index.html">חזרה לאתר</a>
+
+      <header class="rsvp-head">
+        <h1>אישור הגעה <svg class="icon heart"><use href="#i-heart"/></svg></h1>
+        <p>אנחנו שמחים להזמין אתכם לחגוג איתנו!</p>
+        <p>נשמח שתעדכנו אותנו בכמה פרטים כדי שנוכל להיערך בהתאם.</p>
+      </header>
+
+      <div class="rsvp-card" id="rsvpCard">
+        <form id="rsvpForm" novalidate>
+
+          <!-- שדה מלכודת נגד בוטים: אנשים לא רואים אותו ולא ממלאים אותו -->
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <!-- 1. האם תגיעו -->
+          <fieldset class="q" id="q-attending">
+            <legend>האם תגיעו לחתונה?</legend>
+            <div class="options big">
+              <label class="opt"><input type="radio" name="attending" value="yes"><span>כן, בשמחה!</span></label>
+              <label class="opt"><input type="radio" name="attending" value="no"><span>לצערנו לא נוכל להגיע.</span></label>
+            </div>
+            <p class="error" data-error="attending" role="alert"></p>
+          </fieldset>
+
+          <!-- 2. כמה אנשים (רשימה נפתחת) -->
+          <fieldset class="q" id="q-count" hidden>
+            <legend>כמה אנשים מגיעים?</legend>
+            <select id="count" name="count" aria-label="מספר המגיעים">
+              <option value="" selected disabled>בחרו מספר</option>
+              <option value="1">1 – רק אני</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="other">מספר אחר</option>
+            </select>
+            <div class="sub" id="q-count-other" hidden>
+              <input type="number" id="countOther" name="countOther" min="9" max="50" inputmode="numeric" class="short" placeholder="9–50" aria-label="מספר המגיעים">
+            </div>
+            <p class="hint">יש לכלול את עצמכם במספר המגיעים.</p>
+            <p class="error" data-error="count" role="alert"></p>
+          </fieldset>
+
+          <!-- פרטי המגיעים: כרטיס לכל אדם (שם, מנה מיוחדת, הסעה, ילד/ה). נוצר אוטומטית ב-rsvp.js -->
+          <div class="q" id="q-people" hidden>
+            <p class="legend" id="peopleTitle">עוד כמה פרטים</p>
+            <div class="people" id="peopleList"></div>
+            <p class="hint" id="peopleHint"></p>
+            <p class="error" data-error="people" role="alert"></p>
+          </div>
+
+          <!-- הערות -->
+          <div class="q" id="q-notes" hidden>
+            <label class="legend" for="notes">הערות נוספות <span class="optional">(לא חובה)</span></label>
+            <textarea id="notes" name="notes" rows="3" maxlength="1000"></textarea>
+          </div>
+
+          <div id="formEnd" hidden>
+          <div class="signoff">
+            <p>תודה רבה על המענה,</p>
+            <p>מחכים לראות אתכם ולחגוג יחד! <svg class="icon heart"><use href="#i-heart"/></svg></p>
+            <p class="signoff-names">עופרי ורוני</p>
+          </div>
+
+          <p class="form-status" id="formStatus" role="alert"></p>
+          <div class="submit-row">
+            <button type="submit" class="button" id="submitBtn">שלח</button>
+          </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ספריית Supabase (לשמירת התשובות) והגדרות החיבור שלה -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="rsvp.js"></script>
+</body>
+</html>
