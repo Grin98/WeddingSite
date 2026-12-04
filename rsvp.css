@@ -216,6 +216,17 @@ input.invalid { border-color: #9b2c1d; }
 .thanks p { font-size: clamp(1.05rem, 3vw, 1.25rem); letter-spacing: .05em; margin-bottom: 8px; }
 .thanks .button { margin-top: 26px; }
 
+/* מגיעים: האיור שלנו רוקדים, קופץ פנימה בשמחה */
+.ill-party { width: min(300px, 70vw); margin: 0 auto 30px; animation: party-in .9s cubic-bezier(.3,1.4,.5,1) both; }
+.ill-party .drawn { width: 116%; height: 30px; margin: -12px -8% 0; }
+.thanks-yes h2 { animation: party-text .8s ease .35s both; }
+.thanks-yes p, .thanks-yes .button { animation: party-text .8s ease .5s both; }
+@keyframes party-in   { from { opacity: 0; transform: translateY(24px) scale(.92) rotate(-2deg); } }
+@keyframes party-text { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ill-party, .thanks-yes h2, .thanks-yes p, .thanks-yes .button { animation: none; }
+}
+
 @media (max-width: 480px) {
   .person-fields { grid-template-columns: 1fr; }
   .opt span { padding: 9px 18px; }

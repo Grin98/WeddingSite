@@ -33,6 +33,11 @@ function updateCountdown() {
 updateCountdown();                    // מריצים מיד
 setInterval(updateCountdown, 1000);   // ואז כל שנייה
 
+// ---------- 1ב. קווים מצוירים ביד: מודדים כל קו כדי שיוכל "להצטייר" ----------
+document.querySelectorAll(".drawn path").forEach((path) => {
+  path.style.setProperty("--len", Math.ceil(path.getTotalLength()) + 2);
+});
+
 // ---------- 2. הופעה עדינה של אלמנטים בזמן גלילה ----------
 const revealEls = document.querySelectorAll(".reveal");
 

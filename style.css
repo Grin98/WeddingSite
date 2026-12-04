@@ -298,6 +298,34 @@ h2 {
 .update-text { font-size: 1rem; letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 14px; }
 #rsvpMsg { margin-top: 18px; min-height: 1.8em; font-size: 1.1rem; }
 
+/* ---------- האיורים שלנו ----------
+   הרקע הלבן הוסר מהאיורים והקווים נצבעו בחום של ההזמנה,
+   כך שהם מצוירים "על הנייר" ולא נראים כמו תמונה מודבקת. */
+.ill { position: relative; margin: 0 auto; }
+.ill img { display: block; width: 100%; height: auto; position: relative; z-index: 1; }
+
+/* קווים מצוירים ביד (SVG): עובי ועקמומיות כמו של עט */
+.drawn { display: block; overflow: visible; }
+.drawn path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.drawn path.thin { stroke-width: 1; opacity: .5; }
+
+/* כוסית */
+.ill-toast { width: min(420px, 82vw); margin-top: 70px; }
+.ill-toast .drawn { width: 112%; height: 30px; margin: -10px -6% 0; }
+
+/* ריקוד: עומדים על קו רצפה קצר */
+.ill-dance { width: min(330px, 74vw); margin-bottom: 34px; }
+.ill-dance .drawn { width: 118%; height: 30px; margin: -14px -9% 0; }
+
+/* הקווים "מצטיירים" כשמגיעים אליהם (ה-JS מודד את אורך כל קו) */
+.js .drawn path { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 1.8s cubic-bezier(.6,.1,.3,1) .5s; }
+.js .visible .drawn path { stroke-dashoffset: 0; }
+
 /* ---------- אנימציית הופעה בגלילה ---------- */
 .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity 1s ease, transform 1s ease; }
 .js .reveal.visible { opacity: 1; transform: none; }
@@ -310,6 +338,7 @@ h2 {
   html { scroll-behavior: auto; }
   .js .reveal { transition: none; opacity: 1; transform: none; }
   .scroll-cue .icon { animation: none; }
+  .js .drawn path { transition: none; stroke-dashoffset: 0; }
 }
 
 /* בדיקת DB (זמני) */
