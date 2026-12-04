@@ -315,11 +315,11 @@ h2 {
 .drawn path.thin { stroke-width: 1; opacity: .5; }
 
 /* כוסית */
-.ill-toast { width: min(420px, 82vw); margin-top: 70px; }
+.ill-toast { width: min(400px, 72vw); margin-top: 70px; }
 .ill-toast .drawn { width: 112%; height: 30px; margin: -10px -6% 0; }
 
 /* ריקוד: עומדים על קו רצפה קצר */
-.ill-dance { width: min(330px, 74vw); margin-bottom: 34px; }
+.ill-dance { width: min(300px, 60vw); margin-bottom: 34px; }
 .ill-dance .drawn { width: 118%; height: 30px; margin: -14px -9% 0; }
 
 /* הקווים "מצטיירים" כשמגיעים אליהם (ה-JS מודד את אורך כל קו) */

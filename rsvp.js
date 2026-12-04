@@ -193,7 +193,7 @@ function showThanks(attending) {
   card.innerHTML = attending
     ? '<div class="thanks thanks-yes">' +
         '<figure class="ill ill-party">' +
-          '<img src="images/ill-party.png" alt="איור של עופרי ורוני רוקדים בטירוף">' +
+          '<img src="images/ill-party.webp" width="560" height="671" alt="איור של עופרי ורוני רוקדים בטירוף">' +
           '<svg class="drawn" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">' +
             '<path d="M14 14 C 90 10, 170 18, 230 13 S 340 9, 386 14"/>' +
             '<path class="thin" d="M70 23 C 150 20, 230 25, 320 21"/>' +
@@ -207,7 +207,7 @@ function showThanks(attending) {
       "</div>"
     : '<div class="thanks thanks-no">' +
         '<figure class="ill ill-heart">' +
-          '<img src="images/ill-heart.png" alt="איור של עופרי ורוני עושים לב עם הידיים">' +
+          '<img src="images/ill-heart.webp" width="600" height="466" alt="איור של עופרי ורוני עושים לב עם הידיים">' +
           '<svg class="drawn" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">' +
             '<path d="M14 14 C 90 10, 170 18, 230 13 S 340 9, 386 14"/>' +
             '<path class="thin" d="M70 23 C 150 20, 230 25, 320 21"/>' +
