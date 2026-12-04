@@ -185,19 +185,48 @@ function showErrors(errors) {
 }
 
 // ---------- שליחה ----------
+// מסך התודה. מי שמגיע מקבל את האיור שלנו רוקדים + טקסט שמח.
+// מי שלא מגיע מקבל את האיור שלנו עושים לב + תודה על העדכון.
 function showThanks(attending) {
   const card = document.getElementById("rsvpCard");
-  const heading = attending ? "תודה רבה!" : "תודה שעדכנתם אותנו";
-  const line1 = attending ? "קיבלנו את אישור ההגעה שלכם." : "נחסר אתכם בחתונה.";
-  const line2 = attending ? "מחכים לראות אתכם ולחגוג יחד!" : "מאחלים לכם הרבה אושר ובריאות.";
-  card.innerHTML =
-    '<div class="thanks">' +
-      '<svg class="icon divider-flower"><use href="#i-flower"/></svg>' +
-      "<h2>" + heading + "</h2>" +
-      "<p>" + line1 + "</p><p>" + line2 + "</p>" +
-      '<p class="signoff-names">עופרי ורוני</p>' +
-      '<a class="button ghost" href="index.html">חזרה לאתר</a>' +
-    "</div>";
+  card.classList.add("done");   // מסתיר את המבצבצים (innerHTML מחליף אותם) ומחזיר מרווח רגיל
+  card.innerHTML = attending
+    ? '<div class="thanks thanks-yes">' +
+        '<figure class="ill ill-party">' +
+          '<img src="images/ill-party.png" alt="איור של עופרי ורוני רוקדים בטירוף">' +
+          '<svg class="drawn" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">' +
+            '<path d="M14 14 C 90 10, 170 18, 230 13 S 340 9, 386 14"/>' +
+            '<path class="thin" d="M70 23 C 150 20, 230 25, 320 21"/>' +
+          "</svg>" +
+        "</figure>" +
+        "<h2>יש! נתראה בחתונה</h2>" +
+        "<p>קיבלנו את אישור ההגעה שלכם, ואנחנו כבר סופרים את הימים.</p>" +
+        "<p>תבואו רעבים ושמחים, מחכים לכם!</p>" +
+        '<p class="signoff-names">עופרי ורוני</p>' +
+        '<a class="button ghost" href="index.html">לאתר</a>' +
+      "</div>"
+    : '<div class="thanks thanks-no">' +
+        '<figure class="ill ill-heart">' +
+          '<img src="images/ill-heart.png" alt="איור של עופרי ורוני עושים לב עם הידיים">' +
+          '<svg class="drawn" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">' +
+            '<path d="M14 14 C 90 10, 170 18, 230 13 S 340 9, 386 14"/>' +
+            '<path class="thin" d="M70 23 C 150 20, 230 25, 320 21"/>' +
+          "</svg>" +
+        "</figure>" +
+        '<h2>תודה שעדכנתם אותנו <svg class="icon heart"><use href="#i-heart"/></svg></h2>' +
+        '<p class="signoff-names">עופרי ורוני</p>' +
+        '<a class="button ghost" href="index.html">לאתר</a>' +
+      "</div>";
+
+  // הקו שמתחת לאיור "מצטייר" (אותה אנימציה כמו בדף הבית, מ-style.css)
+  const fig = card.querySelector(".ill");
+  if (fig) {
+    fig.querySelectorAll(".drawn path").forEach((path) => {
+      path.style.setProperty("--len", Math.ceil(path.getTotalLength()) + 2);
+    });
+    document.documentElement.classList.add("js");
+    requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.add("visible")));
+  }
   card.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
