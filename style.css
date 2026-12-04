@@ -131,7 +131,7 @@ h2 {
 }
 
 /* ---------- ספירה לאחור ---------- */
-.countdown { padding-top: calc(var(--fh) * .8 + 30px); }
+.countdown { padding-top: calc(var(--fh) * .8 + 30px); padding-bottom: 40px; }   /* פחות רווח עד "פרטי האירוע" */
 .countdown > :not(.fl) { position: relative; z-index: 1; }   /* התוכן מעל הפרחים */
 
 .boxes {
@@ -179,7 +179,7 @@ h2 {
 }
 
 /* ---------- פרטי האירוע ---------- */
-.details { background: linear-gradient(to bottom, transparent, rgba(236,228,212,.55) 20%, rgba(236,228,212,.55) 80%, transparent); }
+.details { padding-top: 50px; padding-bottom: 20px; background: linear-gradient(to bottom, transparent, rgba(236,228,212,.55) 20%, rgba(236,228,212,.55) 80%, transparent); }
 
 .cards {
   display: flex;
@@ -220,7 +220,7 @@ h2 {
 .nav-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 46px; }
 
 /* ---------- המקום וקוד הלבוש: מסגרת כפולה, בלי קשתות ---------- */
-.venue { padding-top: 30px; }
+.venue { padding-top: 30px; padding-bottom: 30px; }   /* פחות רווח עד האיור של הריקוד */
 .frame {
   position: relative;
   display: flex;
@@ -277,7 +277,7 @@ h2 {
 .button.ghost:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- סיום ---------- */
-.closing { min-height: 55vh; display: grid; place-items: center; padding: 100px 20px calc(var(--fh) + 40px); overflow: hidden; }
+.closing { min-height: 55vh; display: grid; place-items: center; padding: 50px 20px calc(var(--fh) + 40px); overflow: hidden; }
 .closing-content { position: relative; z-index: 1; }
 .see-you { font-size: clamp(1.4rem, 4vw, 1.9rem); letter-spacing: .1em; }
 .families { font-size: clamp(1.4rem, 4vw, 2rem); margin: 10px 0 0; letter-spacing: .1em; }
