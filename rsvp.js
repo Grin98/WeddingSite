@@ -303,7 +303,7 @@ function showBlocked(text) {
   card.classList.add("done");   // אין מבצבצים, אז המרווח מעל התיבה חוזר לרגיל (כמו במסך התודה)
   card.innerHTML =
     '<div class="thanks"><h2>' + text + "</h2>" +
-    '<p>נא להשתמש בקישור האישי ששלחנו אליכם, או לפנות אלינו.</p>' +
+    '<p>בבקשה תשתמשו בקישור האישי ששלחנו אליכם או תפנו אלינו</p>' +
     '<a class="button ghost" href="index.html">לאתר</a></div>';
 }
 
@@ -349,7 +349,7 @@ async function reloadAfterStale() {
 
 (async function init() {
   form.hidden = true;
-  if (!code) { showBlocked("הקישור חסר קוד אישי"); return; }
+  if (!code) { showBlocked("אופס, לא זיהינו אותך"); return; }
   try {
     const { data, error } = await db.rpc("get_my_rsvp", { p_code: code });
     if (error) throw error;
