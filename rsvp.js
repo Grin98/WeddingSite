@@ -283,6 +283,8 @@ form.addEventListener("submit", async function (event) {
 
 // ---------- טעינה: זיהוי המוזמן לפי הקוד, ומילוי תשובה קודמת אם יש ----------
 function showBlocked(text) {
+  // בלי הזמנה תקינה אין טעם בכותרת "אנחנו שמחים להזמין אתכם": מציגים רק את התיבה עם ההסבר
+  document.querySelector(".rsvp-head").style.display = "none";
   document.getElementById("rsvpCard").innerHTML =
     '<div class="thanks"><h2>' + text + "</h2>" +
     '<p>נא להשתמש בקישור האישי ששלחנו אליכם, או לפנות אלינו.</p>' +
