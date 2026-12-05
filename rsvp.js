@@ -57,10 +57,14 @@ const needsDetails = (p) => p.dietary === "allergy" || p.dietary === "other";
 const cleanName = (value) => value.replace(/\s+/g, " ").trim();
 const HEBREW_NAME = /^[\u05D0-\u05EA][\u05D0-\u05EA'\u2019\u05F3"\u05F4 -]*$/;
 const hebrewLetters = (value) => (value.match(/[\u05D0-\u05EA]/g) || []).length;
+// חייבים שם פרטי ושם משפחה: מילה ראשונה והשאר, לפחות שתי אותיות בכל אחד
 const nameProblem = (value) => {
   const n = cleanName(value);
   if (hebrewLetters(n) < 2) return "short";
-  return HEBREW_NAME.test(n) ? null : "chars";
+  if (!HEBREW_NAME.test(n)) return "chars";
+  const [first, ...rest] = n.split(" ");
+  if (!rest.length) return "words";
+  return hebrewLetters(first) < 2 || hebrewLetters(rest.join(" ")) < 2 ? "words" : null;
 };
 
 function optionsHtml(list) {
@@ -171,6 +175,7 @@ function validate() {
       const multi = guests > 1;
       let bad = false;
       let badChars = false;
+      let badWords = false;
       Array.from(peopleList.children).forEach((card, i) => {
         const p = people[i];
         const nameInput = card.querySelector(".p-name");
@@ -179,15 +184,18 @@ function validate() {
           const problem = nameProblem(p.name);
           nameInput.classList.toggle("invalid", Boolean(problem));
           bad = bad || Boolean(problem);
+          badWords = badWords || problem === "words";
           badChars = badChars || problem === "chars" || (problem === "short" && /[^\s\u05D0-\u05EA]/.test(p.name));
         }
         const detailsInvalid = needsDetails(p) && !p.details.trim();
         detailsInput.classList.toggle("invalid", detailsInvalid);
         bad = bad || detailsInvalid;
       });
-      if (bad) errors.people = badChars
-        ? "נא למלא את כל השדות המסומנים באדום. את השמות יש לכתוב בעברית בלבד."
-        : "נא למלא את כל השדות המסומנים באדום.";
+      if (bad) {
+        errors.people = "נא למלא את כל השדות המסומנים באדום.";
+        if (badWords) errors.people += " יש לכתוב שם פרטי ושם משפחה.";
+        if (badChars) errors.people += " את השמות יש לכתוב בעברית בלבד.";
+      }
 
       // האיבר הראשון הוא המוזמן עצמו; ל-id יש רק מי שכבר נשמר בעבר
       data.people = people.slice(0, guests).map((p, i) => ({

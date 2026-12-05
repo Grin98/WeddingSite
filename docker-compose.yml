@@ -18,6 +18,7 @@ services:
       - ./supabase/migrations/20261205000000_guests_attendees.sql:/docker-entrypoint-initdb.d/04-guests_attendees.sql:ro
       - ./supabase/migrations/20261205000001_submit_rsvp_version.sql:/docker-entrypoint-initdb.d/05-submit_rsvp_version.sql:ro
       - ./supabase/migrations/20261205000002_names_hebrew_only.sql:/docker-entrypoint-initdb.d/06-names_hebrew_only.sql:ro
+      - ./supabase/migrations/20261205000003_names_need_surname.sql:/docker-entrypoint-initdb.d/07-names_need_surname.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s
