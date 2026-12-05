@@ -60,16 +60,12 @@ if ("IntersectionObserver" in window) {
   revealEls.forEach((el) => el.classList.add("visible"));
 }
 
-// "לעדכון אישור ההגעה": עובד רק למי שכבר פתח את הקישור האישי (rsvp.js שמר את הקוד בדפדפן).
-// בלי קוד שמור הכפתור לא יכול לעבוד, ולכן מסתירים את כל הבלוק.
+// "לעדכון אישור ההגעה": אם rsvp.js שמר בדפדפן את הקוד האישי, הכפתור מוביל ישר לטופס של המוזמן.
+// בלי קוד שמור הוא נשאר קישור רגיל ל-rsvp.html.
 (function () {
-  const block = document.querySelector(".update-rsvp");
-  if (!block) return;
+  const link = document.querySelector(".update-rsvp a");
+  if (!link) return;
   let code = null;
   try { code = localStorage.getItem("rsvpCode"); } catch (e) { /* אחסון חסום */ }
-  if (code && /^[0-9a-f]{8}$/.test(code)) {
-    block.querySelector("a").href = "rsvp.html?code=" + encodeURIComponent(code);
-  } else {
-    block.style.display = "none";
-  }
+  if (code && /^[0-9a-f]{8}$/.test(code)) link.href = "rsvp.html?code=" + encodeURIComponent(code);
 })();
