@@ -14,6 +14,7 @@ services:
       # (initdb לא קורא תת-תיקיות, לכן כל קובץ מחובר בנפרד; מיגרציה חדשה = שורה חדשה כאן)
       - ./supabase/migrations/20261106000000_test_rows.sql:/docker-entrypoint-initdb.d/01-test_rows.sql:ro
       - ./supabase/migrations/20261128000000_guests_rsvp.sql:/docker-entrypoint-initdb.d/02-guests_rsvp.sql:ro
+      - ./supabase/migrations/20261204000000_guests_invited_by.sql:/docker-entrypoint-initdb.d/03-guests_invited_by.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s
