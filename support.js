@@ -1,4 +1,4 @@
-// כפתור תמיכה טכנית צף (פינה שמאלית תחתונה). לחיצה פותחת חלון עם הודעה ומספר טלפון.
+// כפתור תמיכה טכנית צף (פינה ימנית תחתונה). לחיצה פותחת חלון עם הודעה ומספר טלפון.
 // אותו קובץ אפשר לטעון בכל דף: הוא יוצר את הכפתור והחלון בעצמו (העיצוב ב-support.css).
 (function () {
   const PHONE = "+972544598822";
@@ -9,7 +9,7 @@
   btn.setAttribute("aria-label", "תמיכה טכנית");
   btn.title = "תמיכה טכנית";
   btn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" ' +
+    '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/>' +
     '<rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/>' +
