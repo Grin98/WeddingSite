@@ -285,7 +285,9 @@ form.addEventListener("submit", async function (event) {
 function showBlocked(text) {
   // בלי הזמנה תקינה אין טעם בכותרת "אנחנו שמחים להזמין אתכם": מציגים רק את התיבה עם ההסבר
   document.querySelector(".rsvp-head").style.display = "none";
-  document.getElementById("rsvpCard").innerHTML =
+  const card = document.getElementById("rsvpCard");
+  card.classList.add("done");   // אין מבצבצים, אז המרווח מעל התיבה חוזר לרגיל (כמו במסך התודה)
+  card.innerHTML =
     '<div class="thanks"><h2>' + text + "</h2>" +
     '<p>נא להשתמש בקישור האישי ששלחנו אליכם, או לפנות אלינו.</p>' +
     '<a class="button ghost" href="index.html">לאתר</a></div>';
