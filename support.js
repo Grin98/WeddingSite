@@ -20,7 +20,9 @@
   dlg.setAttribute("aria-labelledby", "supportText");
   dlg.innerHTML =
     '<button type="button" class="support-close" aria-label="סגירה">&times;</button>' +
-    '<p id="supportText">למקרה ומצאתם תקלה בבקשה תכתבו לקוף שכתב את זה:</p>' +
+    '<img class="support-img" src="images/ill-support.webp" width="640" height="596" ' +
+    'alt="איור של רוני עובד מול המחשב, מוקף בכוסות קפה ותה" decoding="async">' +
+    '<p id="supportText">למקרה ומצאתם תקלה בבקשה תכתבו לקוף שעשה את זה:</p>' +
     '<p>טלפון <a class="support-phone" dir="ltr" href="tel:' + PHONE + '">' + PHONE + "</a></p>";
 
   btn.addEventListener("click", () => dlg.showModal());
