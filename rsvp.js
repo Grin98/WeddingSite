@@ -8,7 +8,14 @@ const peopleList = document.getElementById("peopleList");
 const field = (name) => form.elements[name];
 
 // ---------- הקוד האישי מהקישור (rsvp.html?code=...) ----------
-const code = new URLSearchParams(window.location.search).get("code");
+// הקוד מהקישור, ואם אין: הקוד ששמרנו בדפדפן כשהמוזמן מילא את הטופס בפעם הקודמת
+// (כך הכפתור "לעדכון אישור ההגעה" בדף הבית עובד בלי הקישור האישי)
+const CODE_KEY = "rsvpCode";
+const urlCode = new URLSearchParams(window.location.search).get("code");
+const storedCode = (() => { try { return localStorage.getItem(CODE_KEY); } catch (e) { return null; } })();
+const code = urlCode || storedCode;
+function rememberCode(value) { try { localStorage.setItem(CODE_KEY, value); } catch (e) { /* אחסון חסום: ממשיכים בלי */ } }
+function forgetCode() { try { localStorage.removeItem(CODE_KEY); } catch (e) { /* ignore */ } }
 const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let guest = null;   // פרטי המוזמן שהחזיר get_my_rsvp (שם, תשובה קודמת אם יש)
 let loadedVersion = null;   // responded_at שהדף טען: אם הוא השתנה בינתיים, השרת דוחה את השליחה (stale)
@@ -328,7 +335,8 @@ async function reloadAfterStale() {
   try {
     const { data, error } = await db.rpc("get_my_rsvp", { p_code: code });
     if (error) throw error;
-    if (!data) { showBlocked("לא מצאנו את ההזמנה שלכם"); return; }
+    if (!data) { if (code === storedCode) forgetCode(); showBlocked("לא מצאנו את ההזמנה שלכם"); return; }
+    rememberCode(code);
     guest = data;
     loadedVersion = data.responded_at;
     people.push({ ...newPerson(), name: (guest.name + " " + guest.surname).trim() });

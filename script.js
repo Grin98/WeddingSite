@@ -59,3 +59,17 @@ if ("IntersectionObserver" in window) {
 } else {
   revealEls.forEach((el) => el.classList.add("visible"));
 }
+
+// "לעדכון אישור ההגעה": עובד רק למי שכבר פתח את הקישור האישי (rsvp.js שמר את הקוד בדפדפן).
+// בלי קוד שמור הכפתור לא יכול לעבוד, ולכן מסתירים את כל הבלוק.
+(function () {
+  const block = document.querySelector(".update-rsvp");
+  if (!block) return;
+  let code = null;
+  try { code = localStorage.getItem("rsvpCode"); } catch (e) { /* אחסון חסום */ }
+  if (code && /^[0-9a-f]{8}$/.test(code)) {
+    block.querySelector("a").href = "rsvp.html?code=" + encodeURIComponent(code);
+  } else {
+    block.style.display = "none";
+  }
+})();
