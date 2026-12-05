@@ -11,6 +11,7 @@ const field = (name) => form.elements[name];
 const code = new URLSearchParams(window.location.search).get("code");
 const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let guest = null;   // פרטי המוזמן שהחזיר get_my_rsvp (שם, תשובה קודמת אם יש)
+let loadedVersion = null;   // responded_at שהדף טען: אם הוא השתנה בינתיים, השרת דוחה את השליחה (stale)
 
 // הערך של כפתור הבחירה שנבחר בקבוצה (או null אם עוד לא נבחר כלום)
 function radio(name) {
@@ -259,7 +260,9 @@ form.addEventListener("submit", async function (event) {
       p_is_attending: data.attending,
       p_notes: data.notes,
       p_people: data.attending ? data.people : null,
+      p_expected_version: loadedVersion,
     });
+    if (error && error.message === "stale") { await reloadAfterStale(); return; }
     if (error) throw error;
     if (!ok) throw new Error("invite code not found");
     showThanks(data.attending);
@@ -301,6 +304,24 @@ function prefill(g) {
   field("notes").value = g.notes || "";
 }
 
+// תשובה חדשה נשמרה בינתיים (לשונית/מכשיר אחר): טוענים אותה מחדש ומבקשים לבדוק לפני שליחה
+async function reloadAfterStale() {
+  const { data, error } = await db.rpc("get_my_rsvp", { p_code: code });
+  if (error || !data) throw error || new Error("invite code not found");
+  guest = data;
+  loadedVersion = data.responded_at;
+  form.querySelectorAll('input[name="attending"]').forEach((r) => { r.checked = false; });
+  field("count").value = "";
+  field("countOther").value = "";
+  renderedFor = null;
+  prefill(data);
+  updateVisibility();
+  statusEl.textContent = "התשובה עודכנה בחלון או במכשיר אחר. טענו אותה מחדש, נא לבדוק ולשלוח שוב.";
+  submitBtn.disabled = false;
+  submitBtn.textContent = "שלח";
+  statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 (async function init() {
   form.hidden = true;
   if (!code) { showBlocked("הקישור חסר קוד אישי"); return; }
@@ -309,6 +330,7 @@ function prefill(g) {
     if (error) throw error;
     if (!data) { showBlocked("לא מצאנו את ההזמנה שלכם"); return; }
     guest = data;
+    loadedVersion = data.responded_at;
     people.push({ ...newPerson(), name: (guest.name + " " + guest.surname).trim() });
     if (guest.responded_at) prefill(guest);
     form.hidden = false;

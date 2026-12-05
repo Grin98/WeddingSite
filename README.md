@@ -35,4 +35,4 @@ docker compose up -d      # מרים DB + API + שרת סטטי
 ## עלייה לאוויר
 1. יוצרים פרויקט ב-supabase.com ומריצים את קבצי המיגרציות ב-SQL editor.
 2. ב-`config.js` מחליפים `SUPABASE_URL` ו-`SUPABASE_ANON_KEY` לערכים של הפרויקט (Settings → API).
-3. מוחקים את `debug.html`, `debug.js` והקישור אליו מ-`index.html` ואת מדיניות `test anon read/insert`, ומגדירים RLS אמיתי.
+3. מוחקים את `debug.html`, `debug.js` ואת מדיניות `test anon read/insert`, ומגדירים RLS אמיתי.

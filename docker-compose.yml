@@ -16,6 +16,7 @@ services:
       - ./supabase/migrations/20261128000000_guests_rsvp.sql:/docker-entrypoint-initdb.d/02-guests_rsvp.sql:ro
       - ./supabase/migrations/20261204000000_guests_invited_by.sql:/docker-entrypoint-initdb.d/03-guests_invited_by.sql:ro
       - ./supabase/migrations/20261205000000_guests_attendees.sql:/docker-entrypoint-initdb.d/04-guests_attendees.sql:ro
+      - ./supabase/migrations/20261205000001_submit_rsvp_version.sql:/docker-entrypoint-initdb.d/05-submit_rsvp_version.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s
