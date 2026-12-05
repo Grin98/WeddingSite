@@ -7,6 +7,11 @@ const peopleList = document.getElementById("peopleList");
 
 const field = (name) => form.elements[name];
 
+// ---------- הקוד האישי מהקישור (rsvp.html?code=...) ----------
+const code = new URLSearchParams(window.location.search).get("code");
+const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+let guest = null;   // פרטי המוזמן שהחזיר get_my_rsvp (שם, תשובה קודמת אם יש)
+
 // הערך של כפתור הבחירה שנבחר בקבוצה (או null אם עוד לא נבחר כלום)
 function radio(name) {
   const el = form.querySelector('input[name="' + name + '"]:checked');
@@ -36,8 +41,8 @@ const SHUTTLE = [
   ["haifa", "כן, מחיפה"],
   ["tel_aviv_herzliya", "כן, מתל אביב / הרצליה"],
 ];
-const people = [];   // מערך של { name, child, dietary, details, shuttle }
-const newPerson = () => ({ name: "", child: false, dietary: "none", details: "", shuttle: "no" });
+const people = [];   // מערך של { id, name, child, dietary, details, shuttle }. הראשון הוא המוזמן עצמו
+const newPerson = () => ({ id: null, name: "", child: false, dietary: "none", details: "", shuttle: "no" });
 const needsDetails = (p) => p.dietary === "allergy" || p.dietary === "other";
 
 function optionsHtml(list) {
@@ -69,7 +74,11 @@ function renderPeople(total) {
       (multi ? '<label class="opt"><input type="checkbox" class="p-child"><span>ילד/ה בגילאי 3–8</span></label>' : "");
 
     // ממלאים ערכים קיימים (לא דרך HTML, כדי שטקסט שהוקלד לא יפורש כקוד)
-    if (multi) card.querySelector(".p-name").value = p.name;
+    if (multi) {
+      const nameInput = card.querySelector(".p-name");
+      nameInput.value = p.name;
+      if (i === 0) nameInput.readOnly = true;   // השם של המוזמן ידוע לנו מהקישור
+    }
     card.querySelector(".p-dietary").value = p.dietary;
     card.querySelector(".p-shuttle").value = p.shuttle;
     card.querySelector(".p-details-input").value = p.details;
@@ -147,7 +156,7 @@ function validate() {
         const p = people[i];
         const nameInput = card.querySelector(".p-name");
         const detailsInput = card.querySelector(".p-details-input");
-        if (nameInput) {
+        if (nameInput && i > 0) {
           const invalid = p.name.trim().length < 2;
           nameInput.classList.toggle("invalid", invalid);
           bad = bad || invalid;
@@ -158,12 +167,13 @@ function validate() {
       });
       if (bad) errors.people = "נא למלא את כל השדות המסומנים באדום.";
 
-      data.guests_count = guests;
-      data.guests = people.slice(0, guests).map((p) => ({
-        name: multi ? p.name.trim() : null,
-        child: multi ? p.child : false,
-        dietary: p.dietary,
-        dietary_details: needsDetails(p) ? p.details.trim() : null,
+      // האיבר הראשון הוא המוזמן עצמו; ל-id יש רק מי שכבר נשמר בעבר
+      data.people = people.slice(0, guests).map((p, i) => ({
+        id: i > 0 ? p.id : null,
+        name: i > 0 ? p.name.trim() : null,
+        is_child: multi ? p.child : false,
+        food_preference: p.dietary,
+        food_preference_notes: needsDetails(p) ? p.details.trim() : null,
         shuttle: p.shuttle,
       }));
     }
@@ -244,9 +254,14 @@ form.addEventListener("submit", async function (event) {
   submitBtn.disabled = true;
   submitBtn.textContent = "שולח...";
   try {
-    const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-    const { error } = await db.from("rsvps").insert(data);
+    const { data: ok, error } = await db.rpc("submit_rsvp", {
+      p_code: code,
+      p_is_attending: data.attending,
+      p_notes: data.notes,
+      p_people: data.attending ? data.people : null,
+    });
     if (error) throw error;
+    if (!ok) throw new Error("invite code not found");
     showThanks(data.attending);
   } catch (err) {
     console.error("RSVP failed:", err);
@@ -255,3 +270,51 @@ form.addEventListener("submit", async function (event) {
     submitBtn.textContent = "שלח";
   }
 });
+
+// ---------- טעינה: זיהוי המוזמן לפי הקוד, ומילוי תשובה קודמת אם יש ----------
+function showBlocked(text) {
+  document.getElementById("rsvpCard").innerHTML =
+    '<div class="thanks"><h2>' + text + "</h2>" +
+    '<p>נא להשתמש בקישור האישי ששלחנו אליכם, או לפנות אלינו.</p>' +
+    '<a class="button ghost" href="index.html">לאתר</a></div>';
+}
+
+function prefill(g) {
+  const row = (o) => ({
+    id: o.id || null,
+    name: o.name || "",
+    child: Boolean(o.is_child),
+    dietary: o.food_preference || "none",
+    details: o.food_preference_notes || "",
+    shuttle: o.shuttle || "no",
+  });
+  people.length = 0;
+  people.push({ ...row(g.me), name: (g.name + " " + g.surname).trim() });
+  g.others.forEach((o) => people.push(row(o)));
+  if (g.is_attending === false) form.querySelector('input[name="attending"][value="no"]').checked = true;
+  if (g.is_attending === true) {
+    form.querySelector('input[name="attending"][value="yes"]').checked = true;
+    const n = people.length;
+    if (n <= 8) field("count").value = String(n);
+    else { field("count").value = "other"; field("countOther").value = n; }
+  }
+  field("notes").value = g.notes || "";
+}
+
+(async function init() {
+  form.hidden = true;
+  if (!code) { showBlocked("הקישור חסר קוד אישי"); return; }
+  try {
+    const { data, error } = await db.rpc("get_my_rsvp", { p_code: code });
+    if (error) throw error;
+    if (!data) { showBlocked("לא מצאנו את ההזמנה שלכם"); return; }
+    guest = data;
+    people.push({ ...newPerson(), name: (guest.name + " " + guest.surname).trim() });
+    if (guest.responded_at) prefill(guest);
+    form.hidden = false;
+    updateVisibility();
+  } catch (err) {
+    console.error("Loading invite failed:", err);
+    showBlocked("משהו השתבש בטעינה");
+  }
+})();
