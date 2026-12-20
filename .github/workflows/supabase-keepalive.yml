@@ -1,24 +1,44 @@
-# Pings the Supabase project so the free tier doesn't pause it after inactivity.
-# Calls get_my_rsvp with a dummy code, which runs a real query against public.guests.
-# The URL and anon key are public by design (same values as in config.js).
+# Keeps the free-tier Supabase project from pausing after inactivity.
+# Connects straight to Postgres (through the pooler) as the `keepalive` role, which can only
+# read/update the junk table public.keepalive_junk (see supabase/migrations/*_keepalive.sql).
+#
+# The connection string is an ENVIRONMENT secret (environment "keepalive"), not a repo secret:
+#  - the environment only releases it to runs on `main` (deployment branch rule),
+#  - fork pull requests never receive secrets,
+#  - this workflow has no pull_request / pull_request_target trigger, so nobody can run
+#    their own code with it by opening a PR.
+# Do not add those triggers. Do not echo the secret.
+
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "0 6 */3 * *"   # every 3 days at 06:00 UTC
+    - cron: "17 5 * * *"    # twice a day, at an odd minute
+    - cron: "43 17 * * *"
   workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: keepalive
     steps:
-      - name: Query the database
+      - name: Touch junk rows and run a few queries
         env:
-          SUPABASE_URL: https://boayzoagrotmoeqssgip.supabase.co
-          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvYXl6b2Fncm90bW9lcXNzZ2lwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMwNzMsImV4cCI6MjExMTQzOTA3M30.sxqOSHE2sg5Mr04DPPF37rJwKOlNKOUYea_nq8JLF8Q
+          KEEPALIVE_DATABASE_URL: ${{ secrets.KEEPALIVE_DATABASE_URL }}
         run: |
-          curl --fail-with-body -sS -X POST "$SUPABASE_URL/rest/v1/rpc/get_my_rsvp" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"p_code":"keepalive"}'
+          psql "$KEEPALIVE_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          update public.keepalive_junk
+             set value = (random() * 1000000)::bigint, touched_at = now()
+           where id in (select id from public.keepalive_junk order by random() limit 20);
+
+          select count(*) as rows, avg(value)::bigint as avg_value from public.keepalive_junk;
+          select id, value from public.keepalive_junk order by random() limit 5;
+          select max(touched_at) as last_touch from public.keepalive_junk where value > (random() * 1000000)::bigint;
+          SQL
