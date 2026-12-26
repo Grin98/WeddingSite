@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Heebo:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="rsvp.css">
@@ -70,33 +70,13 @@
             <p class="error" data-error="attending" role="alert"></p>
           </fieldset>
 
-          <!-- 2. כמה אנשים (רשימה נפתחת) -->
-          <fieldset class="q" id="q-count" hidden>
-            <legend>כמה אנשים מגיעים?</legend>
-            <select id="count" name="count" aria-label="מספר המגיעים">
-              <option value="" selected disabled>בחרו מספר</option>
-              <option value="1">1 – רק אני</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="other">מספר אחר</option>
-            </select>
-            <div class="sub" id="q-count-other" hidden>
-              <input type="number" id="countOther" name="countOther" min="9" max="50" inputmode="numeric" class="short" placeholder="9–50" aria-label="מספר המגיעים">
-            </div>
-            <p class="hint">יש לכלול את עצמכם במספר המגיעים.</p>
-            <p class="error" data-error="count" role="alert"></p>
-          </fieldset>
-
-          <!-- פרטי המגיעים: כרטיס לכל אדם (שם, מנה מיוחדת, הסעה, ילד/ה). נוצר אוטומטית ב-rsvp.js -->
-          <div class="q" id="q-people" hidden>
-            <p class="legend" id="peopleTitle">עוד כמה פרטים</p>
+          <!-- 2. מי מגיע: כרטיס לכל אדם (שם, מנה מיוחדת, הסעה, ילד/ה). נבנה ב-rsvp.js.
+               אין שאלת "כמה": המספר נספר לבד מהכרטיסים -->
+          <div class="q" id="q-people" role="group" aria-labelledby="peopleTitle" hidden>
+            <p class="legend" id="peopleTitle">מי מגיע?</p>
+            <p class="people-count" id="peopleCount" aria-live="polite"></p>
             <div class="people" id="peopleList"></div>
-            <p class="hint" id="peopleHint"></p>
+            <button type="button" class="add-person" id="addPerson"><span aria-hidden="true">+</span> הוספת אורח</button>
             <p class="error" data-error="people" role="alert"></p>
           </div>
 

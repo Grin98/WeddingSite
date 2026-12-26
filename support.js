@@ -22,7 +22,8 @@
     '<button type="button" class="support-close" aria-label="סגירה">&times;</button>' +
     '<img class="support-img" src="images/ill-support.webp" width="640" height="596" ' +
     'alt="איור של רוני עובד מול המחשב, מוקף בכוסות קפה ותה" decoding="async">' +
-    '<p id="supportText">למקרה ומצאתם תקלה בבקשה תכתבו לקוף שעשה את זה:</p>' +
+    '<p id="supportText"><strong class="support-title">למקרה ומצאתם תקלה</strong> ' +
+    '<span class="support-sub">בבקשה תכתבו לקוף שעשה את זה:</span></p>' +
     '<p>טלפון <a class="support-phone" dir="ltr" href="tel:' + PHONE + '">' + PHONE + "</a></p>";
 
   btn.addEventListener("click", () => dlg.showModal());

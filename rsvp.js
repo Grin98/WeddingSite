@@ -27,28 +27,20 @@ function radio(name) {
 }
 function show(id, visible) { document.getElementById(id).hidden = !visible; }
 
-// כמה אנשים מגיעים (מספר שלם), או null אם עוד לא נבחר / לא תקין
-function getGuests() {
-  const value = field("count").value;
-  if (!value) return null;
-  const n = Number(value === "other" ? field("countOther").value : value);
-  const min = value === "other" ? 9 : 1;
-  return Number.isInteger(n) && n >= min && n <= 50 ? n : null;
-}
-
-// ---------- המגיעים: מצב (state) שנשמר גם כשמשנים את המספר ----------
+// ---------- המגיעים: מצב (state). מספר האורחים = אורך הרשימה ----------
 const DIETARY = [
   ["none", "לא"],
   ["vegetarian", "צמחוני"],
   ["vegan", "טבעוני"],
-  ["allergy", "רגישות / אלרגיה למזון"],
+  ["allergy", "רגישות / אלרגיה"],
   ["other", "אחר"],
 ];
 const SHUTTLE = [
   ["no", "לא"],
-  ["haifa", "כן, מחיפה"],
-  ["tel_aviv_herzliya", "כן, מתל אביב / הרצליה"],
+  ["haifa", "מחיפה"],
+  ["tel_aviv_herzliya", "מתל אביב / הרצליה"],
 ];
+const MAX_PEOPLE = 50;   // המגבלה של השרת
 const people = [];   // מערך של { id, name, child, dietary, details, shuttle }. הראשון הוא המוזמן עצמו
 const newPerson = () => ({ id: null, name: "", child: false, dietary: "none", details: "", shuttle: "no" });
 const needsDetails = (p) => p.dietary === "allergy" || p.dietary === "other";
@@ -71,90 +63,224 @@ function optionsHtml(list) {
   return list.map(([value, label]) => '<option value="' + value + '">' + label + "</option>").join("");
 }
 
-// בונה מחדש את הכרטיסים. כשיש יותר מאדם אחד: שם + תיבת "ילד/ה" לכל אחד
-function renderPeople(total) {
-  while (people.length < total) people.push(newPerson());
-  const multi = total > 1;
-  peopleList.innerHTML = "";
+const guestsText = (n) => (n === 1 ? "אורח אחד" : n + " אורחים");
+const isBlank = (p) => !p.name.trim() && !p.child && p.dietary === "none" && p.shuttle === "no";
+let removed = null;   // { person, index } של ההסרה האחרונה, כדי שאפשר יהיה לבטל
 
-  for (let i = 0; i < total; i++) {
-    const p = people[i];
+// בונה את הכרטיסים מחדש מתוך people. הראשון הוא המוזמן: השם ידוע ואי אפשר להסיר אותו
+function renderPeople() {
+  peopleList.innerHTML = "";
+  people.forEach((p, i) => {
+    const me = i === 0;
     const card = document.createElement("div");
     card.className = "person";
     card.dataset.index = i;
+    card.person = p;
     card.innerHTML =
-      (multi
-        ? '<div class="person-head"><span class="badge">' + (i + 1) + "</span>" +
-          '<input type="text" class="p-name" maxlength="40" autocomplete="off" placeholder="שם פרטי ושם משפחה" ' +
-          'aria-label="שם מלא של מגיע/ה ' + (i + 1) + '"></div>'
-        : "") +
+      '<div class="person-head">' +
+        '<div class="person-name"><span class="badge">' + (i + 1) + "</span>" +
+        '<input type="text" class="p-name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="שם פרטי ושם משפחה" ' +
+        'aria-label="שם מלא של אורח ' + (i + 1) + '"></div>' +
+        (me ? "" : '<button type="button" class="p-remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>') +
+      "</div>" +
+      '<p class="p-error" id="nameError' + i + '" data-for="name"></p>' +
       '<div class="person-fields">' +
-        '<label class="p-field"><span>רגישות למזון / מנה מיוחדת</span><select class="p-dietary">' + optionsHtml(DIETARY) + "</select></label>" +
+        '<label class="p-field"><span>מנה מיוחדת</span><select class="p-dietary">' + optionsHtml(DIETARY) + "</select></label>" +
         '<label class="p-field"><span>הסעה</span><select class="p-shuttle">' + optionsHtml(SHUTTLE) + "</select></label>" +
       "</div>" +
-      '<label class="p-details" hidden><span>נא לפרט</span><input type="text" class="p-details-input" maxlength="200" autocomplete="off"></label>' +
-      (multi ? '<label class="opt"><input type="checkbox" class="p-child"><span>ילד/ה בגילאי 3–8</span></label>' : "");
+      '<label class="p-details" hidden><span class="p-details-label"></span><input type="text" class="p-details-input" maxlength="200" autocomplete="off" aria-describedby="detailsError' + i + '"></label>' +
+      '<p class="p-error" id="detailsError' + i + '" data-for="details"></p>' +
+      (me ? '<button type="button" class="text-button shuttle-all" hidden></button>' : "") +
+      (!me || p.child ? '<label class="opt"><input type="checkbox" class="p-child"><span>ילד/ה בגילאי 3–8</span></label>' : "");
 
     // ממלאים ערכים קיימים (לא דרך HTML, כדי שטקסט שהוקלד לא יפורש כקוד)
-    if (multi) {
-      const nameInput = card.querySelector(".p-name");
-      nameInput.value = p.name;
-      if (i === 0) nameInput.readOnly = true;   // השם של המוזמן ידוע לנו מהקישור
-    }
+    const nameInput = card.querySelector(".p-name");
+    nameInput.value = p.name;
+    nameInput.readOnly = me;
+    nameInput.setAttribute("aria-describedby", "nameError" + i);
     card.querySelector(".p-dietary").value = p.dietary;
     card.querySelector(".p-shuttle").value = p.shuttle;
     card.querySelector(".p-details-input").value = p.details;
-    card.querySelector(".p-details").hidden = !needsDetails(p);
-    if (multi) card.querySelector(".p-child").checked = p.child;
+    const child = card.querySelector(".p-child");
+    if (child) child.checked = p.child;
+    syncCard(card, p, i);
     peopleList.appendChild(card);
-  }
+  });
+  if (removed) peopleList.insertBefore(undoBar(), peopleList.children[removed.index] || null);
+  syncPeople();
+}
 
-  document.getElementById("peopleTitle").textContent = multi ? "פרטי המגיעים" : "עוד כמה פרטים";
-  document.getElementById("peopleHint").textContent =
-    multi ? "נא למלא שם מלא ולבחור את ההעדפות של כל אחד מהמגיעים." : "";
+// החלקים בכרטיס שתלויים במה שנכתב/נבחר בו
+function syncCard(card, p, i) {
+  card.querySelector(".p-details").hidden = !needsDetails(p);
+  card.querySelector(".p-details-label").textContent =
+    p.dietary === "allergy" ? "למה הרגישות או האלרגיה?" : "איזו מנה תרצו?";
+  const remove = card.querySelector(".p-remove");
+  if (remove) remove.setAttribute("aria-label", "הסרת " + (cleanName(p.name) || "אורח " + (i + 1)));
+}
+
+// מה שתלוי בכל הרשימה: המספר, "הסעה לכולם" וכפתור השליחה
+function syncPeople() {
+  document.getElementById("peopleCount").textContent = guestsText(people.length);
+  document.getElementById("addPerson").hidden = people.length >= MAX_PEOPLE;
+  const all = peopleList.querySelector(".shuttle-all");
+  if (all) {
+    const ride = people[0].shuttle;
+    all.hidden = ride === "no" || people.every((p) => p.shuttle === ride);
+    all.textContent = ride === "haifa" ? "הסעה מחיפה לכולם" : "הסעה מתל אביב / הרצליה לכולם";
+  }
+  updateSubmitLabel();
+}
+
+function updateSubmitLabel() {
+  submitBtn.textContent = radio("attending") === "yes"
+    ? "אישור הגעה ל" + (people.length === 1 ? "" : "-") + guestsText(people.length)
+    : "שליחת תשובה";
+}
+
+const cardAt = (i) => peopleList.querySelector('.person[data-index="' + i + '"]');
+
+function addPerson() {
+  if (people.length >= MAX_PEOPLE) return;
+  removed = null;
+  people.push(newPerson());
+  rerender();
+  cardAt(people.length - 1).querySelector(".p-name").focus();
+}
+
+// הסרה בלי חלון אישור: במקום הכרטיס מופיעה שורה עם "ביטול". כרטיס ריק פשוט נעלם
+function removePerson(i) {
+  const person = people[i];
+  removed = isBlank(person) ? null : { person, index: i };
+  people.splice(i, 1);
+  rerender();
+  (peopleList.querySelector(".undo button") || document.getElementById("addPerson")).focus();
+}
+
+function undoBar() {
+  const bar = document.createElement("div");
+  bar.className = "undo";
+  const text = document.createElement("span");
+  text.id = "undoText";
+  const name = cleanName(removed.person.name);
+  text.textContent = name ? "הסרנו את " + name + " מהרשימה." : "הסרנו את האורח מהרשימה.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "text-button";
+  button.textContent = "ביטול";
+  button.setAttribute("aria-describedby", "undoText");
+  button.addEventListener("click", () => {
+    const { person, index } = removed;
+    removed = null;
+    people.splice(index, 0, person);
+    rerender();
+    cardAt(index).querySelector(".p-remove").focus();
+  });
+  bar.append(text, button);
+  return bar;
+}
+
+// אחרי ניסיון שליחה הכרטיסים מסומנים בשגיאות; בנייה מחדש לא אמורה להעלים אותן מכרטיסים אחרים
+function rerender() {
+  const marked = new Set(Array.from(peopleList.querySelectorAll(".person.has-error"), (c) => c.person));
+  renderPeople();
+  marked.forEach((p) => { if (people.includes(p)) checkCard(p); });
+  if (!peopleList.querySelector(".has-error")) form.querySelector('[data-error="people"]').textContent = "";
+}
+
+// ---------- בדיקה של כרטיס אחד: ההסבר מופיע ליד השדה עצמו ----------
+const NAME_ERRORS = {
+  empty: "חסר כאן שם.",
+  short: "נא לכתוב שם פרטי ושם משפחה.",
+  words: "נא לכתוב שם פרטי ושם משפחה.",
+  chars: "את השם יש לכתוב בעברית בלבד.",
+};
+
+function setError(card, kind, input, text) {
+  const el = card.querySelector('.p-error[data-for="' + kind + '"]');
+  el.textContent = text;
+  input.classList.toggle("invalid", Boolean(text));
+  input.setAttribute("aria-invalid", Boolean(text));
+  card.classList.toggle("has-error", Boolean(card.querySelector(".invalid")));
+  return el;
+}
+
+function checkCard(p) {
+  const i = people.indexOf(p);
+  const card = cardAt(i);
+  let problem = i > 0 ? nameProblem(p.name) : null;
+  if (problem === "short" && !p.name.trim()) problem = "empty";
+  else if (problem === "short" && /[^\s\u05D0-\u05EA]/.test(p.name)) problem = "chars";
+  const el = setError(card, "name", card.querySelector(".p-name"), problem ? NAME_ERRORS[problem] : "");
+  if (problem === "empty") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "text-button p-remove-inline";
+    button.textContent = "לא מגיעים? להסיר מהרשימה";
+    el.append(" ", button);
+  }
+  setError(card, "details", card.querySelector(".p-details-input"),
+    needsDetails(p) && !p.details.trim() ? "נא לפרט, כדי שנוכל לעדכן את הקייטרינג." : "");
+  return !card.classList.contains("has-error");
 }
 
 // עדכון ה-state כשכותבים/בוחרים בתוך כרטיס
 function onPersonEdit(event) {
   const card = event.target.closest(".person");
   if (!card) return;
-  const p = people[Number(card.dataset.index)];
+  const i = Number(card.dataset.index);
+  const p = people[i];
   const t = event.target;
   if (t.classList.contains("p-name")) p.name = t.value;
-  else if (t.classList.contains("p-dietary")) {
-    p.dietary = t.value;
-    card.querySelector(".p-details").hidden = !needsDetails(p);
-  }
+  else if (t.classList.contains("p-dietary")) p.dietary = t.value;
   else if (t.classList.contains("p-shuttle")) p.shuttle = t.value;
   else if (t.classList.contains("p-details-input")) p.details = t.value;
   else if (t.classList.contains("p-child")) p.child = t.checked;
-  t.classList.remove("invalid");
-  // כשמתקנים שדה, הודעת השגיאה הכללית נעלמת
-  form.querySelector('[data-error="people"]').textContent = "";
+  syncCard(card, p, i);
+  // כשמתקנים שדה, השגיאה שלו נעלמת
+  if (event.type === "input" && t.classList.contains("p-name")) setError(card, "name", t, "");
+  if (t.classList.contains("p-details-input") || t.classList.contains("p-dietary")) {
+    setError(card, "details", card.querySelector(".p-details-input"), "");
+  }
+  if (!peopleList.querySelector(".has-error")) form.querySelector('[data-error="people"]').textContent = "";
+  syncPeople();
 }
 peopleList.addEventListener("input", onPersonEdit);
 peopleList.addEventListener("change", onPersonEdit);
 
-// ---------- הצגה והסתרה של שאלות לפי התשובות ----------
-let renderedFor = null;   // לכמה אנשים בנויים הכרטיסים כרגע
+peopleList.addEventListener("click", (event) => {
+  if (event.target.closest(".shuttle-all")) {
+    people.forEach((p) => { p.shuttle = people[0].shuttle; });
+    peopleList.querySelectorAll(".p-shuttle").forEach((s) => { s.value = people[0].shuttle; });
+    syncPeople();
+    cardAt(0).querySelector(".p-shuttle").focus();
+  } else if (event.target.closest(".p-remove, .p-remove-inline")) {
+    removePerson(Number(event.target.closest(".person").dataset.index));
+  }
+});
 
+// Enter בשדה השם עובר לאורח הבא (או פותח אחד חדש) במקום לשלוח את הטופס
+peopleList.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing || !event.target.classList.contains("p-name")) return;
+  event.preventDefault();
+  const i = Number(event.target.closest(".person").dataset.index);
+  if (i < people.length - 1) cardAt(i + 1).querySelector(".p-name").focus();
+  else if (people[i].name.trim()) addPerson();
+});
+document.getElementById("addPerson").addEventListener("click", addPerson);
+
+// ---------- הצגה והסתרה של שאלות לפי התשובות ----------
 function updateVisibility() {
   const attending = radio("attending");        // "yes" / "no" / null
-  const yes = attending === "yes";
-  const guests = getGuests();
-
-  show("formEnd", attending !== null);         // "שלח" והתודה מופיעים אחרי השאלה הראשונה
+  show("formEnd", attending !== null);         // השליחה והתודה מופיעות אחרי השאלה הראשונה
   show("q-notes", attending !== null);         // מי שלא מגיע: רק הערות (אנחנו מזהים אותם מראש)
-
-  show("q-count", yes);
-  show("q-count-other", yes && field("count").value === "other");
-
-  show("q-people", yes && Boolean(guests));
-  if (yes && guests && guests !== renderedFor) { renderPeople(guests); renderedFor = guests; }
-  if (!(yes && guests)) renderedFor = null;
+  show("q-people", attending === "yes");
+  updateSubmitLabel();
 }
-form.addEventListener("change", updateVisibility);
-field("countOther").addEventListener("input", updateVisibility);
+form.querySelectorAll('input[name="attending"]').forEach((el) => el.addEventListener("change", () => {
+  form.querySelector('[data-error="attending"]').textContent = "";
+  updateVisibility();
+}));
 updateVisibility();
 
 // ---------- בדיקת תקינות ----------
@@ -167,46 +293,18 @@ function validate() {
   if (!attending) errors.attending = "נא לבחור אפשרות.";
 
   if (yes) {
-    const guests = getGuests();
-    if (!field("count").value) errors.count = "נא לבחור כמה אנשים מגיעים.";
-    else if (!guests) errors.count = "נא להזין מספר בין 9 ל-50.";
+    const bad = people.filter((p) => !checkCard(p));   // filter ולא some: מסמנים את כל הכרטיסים
+    if (bad.length) errors.people = "חסרים כמה פרטים. סימנו אותם למעלה.";
 
-    if (guests) {
-      const multi = guests > 1;
-      let bad = false;
-      let badChars = false;
-      let badWords = false;
-      Array.from(peopleList.children).forEach((card, i) => {
-        const p = people[i];
-        const nameInput = card.querySelector(".p-name");
-        const detailsInput = card.querySelector(".p-details-input");
-        if (nameInput && i > 0) {
-          const problem = nameProblem(p.name);
-          nameInput.classList.toggle("invalid", Boolean(problem));
-          bad = bad || Boolean(problem);
-          badWords = badWords || problem === "words";
-          badChars = badChars || problem === "chars" || (problem === "short" && /[^\s\u05D0-\u05EA]/.test(p.name));
-        }
-        const detailsInvalid = needsDetails(p) && !p.details.trim();
-        detailsInput.classList.toggle("invalid", detailsInvalid);
-        bad = bad || detailsInvalid;
-      });
-      if (bad) {
-        errors.people = "נא למלא את כל השדות המסומנים באדום.";
-        if (badWords) errors.people += " יש לכתוב שם פרטי ושם משפחה.";
-        if (badChars) errors.people += " את השמות יש לכתוב בעברית בלבד.";
-      }
-
-      // האיבר הראשון הוא המוזמן עצמו; ל-id יש רק מי שכבר נשמר בעבר
-      data.people = people.slice(0, guests).map((p, i) => ({
-        id: i > 0 ? p.id : null,
-        name: i > 0 ? cleanName(p.name) : null,
-        is_child: multi ? p.child : false,
-        food_preference: p.dietary,
-        food_preference_notes: needsDetails(p) ? p.details.trim() : null,
-        shuttle: p.shuttle,
-      }));
-    }
+    // האיבר הראשון הוא המוזמן עצמו; ל-id יש רק מי שכבר נשמר בעבר
+    data.people = people.map((p, i) => ({
+      id: i > 0 ? p.id : null,
+      name: i > 0 ? cleanName(p.name) : null,
+      is_child: p.child,
+      food_preference: p.dietary,
+      food_preference_notes: needsDetails(p) ? p.details.trim() : null,
+      shuttle: p.shuttle,
+    }));
   }
   return { errors, data };
 }
@@ -221,6 +319,7 @@ function showErrors(errors) {
     const target = firstKey === "people" ? peopleList.querySelector(".invalid") : null;
     (target || form.querySelector('[data-error="' + firstKey + '"]'))
       .scrollIntoView({ behavior: "smooth", block: "center" });
+    if (target) target.focus({ preventScroll: true });
   }
 }
 
@@ -299,7 +398,7 @@ form.addEventListener("submit", async function (event) {
     console.error("RSVP failed:", err);
     statusEl.textContent = "משהו השתבש בשליחה. נא לנסות שוב בעוד רגע.";
     submitBtn.disabled = false;
-    submitBtn.textContent = "שלח";
+    updateSubmitLabel();
   }
 });
 
@@ -330,11 +429,9 @@ function prefill(g) {
   if (g.is_attending === false) form.querySelector('input[name="attending"][value="no"]').checked = true;
   if (g.is_attending === true) {
     form.querySelector('input[name="attending"][value="yes"]').checked = true;
-    const n = people.length;
-    if (n <= 8) field("count").value = String(n);
-    else { field("count").value = "other"; field("countOther").value = n; }
   }
   field("notes").value = g.notes || "";
+  renderPeople();
 }
 
 // תשובה חדשה נשמרה בינתיים (לשונית/מכשיר אחר): טוענים אותה מחדש ומבקשים לבדוק לפני שליחה
@@ -344,14 +441,12 @@ async function reloadAfterStale() {
   guest = data;
   loadedVersion = data.responded_at;
   form.querySelectorAll('input[name="attending"]').forEach((r) => { r.checked = false; });
-  field("count").value = "";
-  field("countOther").value = "";
-  renderedFor = null;
+  removed = null;
   prefill(data);
   updateVisibility();
   statusEl.textContent = "התשובה עודכנה בחלון או במכשיר אחר. טענו אותה מחדש, נא לבדוק ולשלוח שוב.";
   submitBtn.disabled = false;
-  submitBtn.textContent = "שלח";
+  updateSubmitLabel();
   statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -367,6 +462,7 @@ async function reloadAfterStale() {
     loadedVersion = data.responded_at;
     people.push({ ...newPerson(), name: (guest.name + " " + guest.surname).trim() });
     if (guest.responded_at) prefill(guest);
+    else renderPeople();
     form.hidden = false;
     updateVisibility();
   } catch (err) {
