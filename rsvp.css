@@ -152,7 +152,7 @@ select:invalid, select option[disabled] { color: var(--ink-soft); }
 select option { color: var(--ink); }
 
 /* ---------- שדות כתיבה ---------- */
-input[type="text"], input[type="number"] {
+input[type="text"] {
   width: 100%;
   font: inherit;
   font-weight: 300;
@@ -164,7 +164,6 @@ input[type="text"], input[type="number"] {
   transition: border-color .2s, box-shadow .2s;
 }
 input::placeholder { color: var(--ink-soft); opacity: .75; }
-input.short { width: 160px; text-align: center; }
 input:focus, select:focus {
   outline: none;
   border-color: var(--ink-soft);
@@ -185,9 +184,6 @@ textarea {
 }
 textarea:focus { outline: none; border-color: var(--ink-soft); box-shadow: 0 0 0 3px rgba(168,112,79,.18); }
 
-.sub { margin-top: 20px; }
-.sub-label { display: block; margin-bottom: 12px; font-size: 1.05rem; letter-spacing: .03em; }
-
 /* ---------- כרטיס לכל מגיע ---------- */
 .people { display: flex; flex-direction: column; gap: 16px; }
 .person {
@@ -196,8 +192,77 @@ textarea:focus { outline: none; border-color: var(--ink-soft); box-shadow: 0 0 0
   border-radius: 20px;
   background: rgba(255,255,255,.4);
 }
-.person-head { position: relative; margin-bottom: 16px; }
-.person-head input { text-align: start; padding-inline-start: 56px; }
+.q .people-count { margin: -12px 0 20px; color: var(--ink-soft); letter-spacing: .03em; }
+.person-head { display: flex; align-items: center; gap: 6px; }
+.person-name { position: relative; flex: 1; min-width: 0; }
+.person-name input { text-align: start; padding-inline-start: 56px; }
+.person-name input[readonly] { background: transparent; border-color: transparent; box-shadow: none; font-weight: 400; cursor: default; }
+
+/* הסרת אורח */
+.p-remove {
+  flex: none;
+  width: 44px; height: 44px;
+  margin-inline-end: -8px;
+  display: grid; place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.p-remove svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.p-remove:hover { background: rgba(168,112,79,.14); color: var(--ink); }
+
+/* כפתור שנראה כמו קישור: ביטול, הסעה לכולם, הסרה מתוך הודעת שגיאה */
+.text-button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.shuttle-all { display: block; margin: 8px auto -8px; }
+
+/* במקום כרטיס שהוסר */
+.undo {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 6px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+.add-person {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: rgba(255,255,255,.6);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: background .2s;
+}
+.add-person:hover { background: #fff; }
+/* קו הפרדה קטן בין רשימת האורחים להערות */
+#q-people::after { content: ""; display: block; width: 90px; height: 1px; margin: 44px auto 0; background: var(--line); }
+.p-remove:focus-visible, .text-button:focus-visible, .add-person:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+.p-error { margin-top: 6px; font-size: .95rem; font-weight: 400; color: #9b2c1d; }
+.p-error:empty { display: none; }
+.p-error .text-button { color: inherit; }
 .badge {
   position: absolute;
   inset-inline-start: 14px;
@@ -211,7 +276,7 @@ textarea:focus { outline: none; border-color: var(--ink-soft); box-shadow: 0 0 0
   color: var(--ink-soft);
   pointer-events: none;
 }
-.person-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.person-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
 .p-field, .p-details { display: block; text-align: center; }
 .p-field > span, .p-details > span {
   display: block;
@@ -271,7 +336,11 @@ input.invalid { border-color: #9b2c1d; }
 }
 
 @media (max-width: 480px) {
-  .person-fields { grid-template-columns: 1fr; }
+  /* בנייד: התווית ליד הרשימה ולא מעליה, כדי שמשפחה גדולה לא תהפוך לגלילה ארוכה */
+  .person-fields { grid-template-columns: 1fr; gap: 10px; }
+  .p-field { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); align-items: center; text-align: start; }
+  .p-field > span { margin: 0; }
+  .p-field select { padding: 10px 12px 10px 34px; background-position: left 12px center; }
   .opt span { padding: 9px 18px; }
   .rsvp-card { margin-inline: 4px; }
 }

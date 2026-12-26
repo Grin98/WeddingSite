@@ -4,8 +4,7 @@
 
 /* משתנים: משנים צבע פעם אחת כאן והוא משתנה בכל האתר */
 :root {
-  --paper:     #f3eee3;   /* צבע הנייר של ההזמנה */
-  --paper-2:   #ece4d4;   /* גוון כהה מעט יותר לרקעים משניים */
+  --paper:     #ece4d4;   /* צבע הרקע: גוון כתמתם אחיד בכל האתר */
   --ink:       #8a4519;   /* חום-חלודה של הכיתוב בהזמנה */
   --ink-soft:  #a8704f;   /* חום בהיר יותר */
   --line:      #d8b9a2;   /* קווים דקים */
@@ -27,10 +26,6 @@ body {
   line-height: 1.7;
   font-variant-numeric: lining-nums;
   background-color: var(--paper);
-  /* מרקם נייר עדין: כתמים רכים של אור וצל */
-  background-image:
-    radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), transparent 45%),
-    radial-gradient(circle at 85% 70%, rgba(214,190,160,.20), transparent 50%);
   overflow-x: hidden;
 }
 
@@ -179,7 +174,7 @@ h2 {
 }
 
 /* ---------- פרטי האירוע ---------- */
-.details { padding-top: 50px; padding-bottom: 20px; background: linear-gradient(to bottom, transparent, rgba(236,228,212,.55) 20%, rgba(236,228,212,.55) 80%, transparent); }
+.details { padding-top: 50px; padding-bottom: 20px; }
 
 .cards {
   display: flex;
@@ -295,7 +290,6 @@ h2 {
   transform: translateX(-50%);
   background: var(--line);
 }
-.update-text { font-size: 1rem; letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 14px; }
 #rsvpMsg { margin-top: 18px; min-height: 1.8em; font-size: 1.1rem; }
 
 /* ---------- האיורים שלנו ----------
