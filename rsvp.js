@@ -122,7 +122,7 @@ function syncCard(card, p, i) {
 // מה שתלוי בכל הרשימה: המספר, "הסעה לכולם" וכפתור השליחה
 function syncPeople() {
   document.getElementById("peopleCount").textContent = guestsText(people.length);
-  document.getElementById("addPerson").hidden = people.length >= MAX_PEOPLE;
+  show("addPerson", people.length < MAX_PEOPLE);
   const all = peopleList.querySelector(".shuttle-all");
   if (all) {
     const ride = people[0].shuttle;

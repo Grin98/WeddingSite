@@ -244,17 +244,20 @@ textarea:focus { outline: none; border-color: var(--ink-soft); box-shadow: 0 0 0
   width: 100%;
   min-height: 54px;
   margin-top: 16px;
-  border: 1px dashed var(--ink-soft);
+  border: 1.5px solid var(--ink);
   border-radius: 20px;
-  background: transparent;
+  background: rgba(255,255,255,.6);
   font: inherit;
-  font-weight: 400;
+  font-size: 1.1rem;
+  font-weight: 500;
   color: var(--ink);
   letter-spacing: .03em;
   cursor: pointer;
   transition: background .2s;
 }
-.add-person:hover { background: rgba(255,255,255,.5); }
+.add-person:hover { background: #fff; }
+/* קו הפרדה קטן בין רשימת האורחים להערות */
+#q-people::after { content: ""; display: block; width: 90px; height: 1px; margin: 44px auto 0; background: var(--line); }
 .p-remove:focus-visible, .text-button:focus-visible, .add-person:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
 
 .p-error { margin-top: 6px; font-size: .95rem; font-weight: 400; color: #9b2c1d; }
